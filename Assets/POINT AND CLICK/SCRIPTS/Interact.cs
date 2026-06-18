@@ -32,6 +32,9 @@ public class Interact : MonoBehaviour
     public AudioClip fallSound;      // For the antenna dropping
     public AudioClip successSound;   // For fixing the antenna
     public AudioClip errorSound;     // For clicking dead buttons with no power!
+    public AudioClip dialTickSound;  // ADD THIS: The click for the dial!
+
+    private float lastTickAngle = 0f;
 
     [Header("Knob 1 (Color Drag)")]
     public Transform button1Transform;
@@ -128,6 +131,13 @@ public class Interact : MonoBehaviour
             {
                 SpriteRenderer eyeSR = eyeObject.GetComponent<SpriteRenderer>();
                 if (eyeSR != null) eyeSR.color = newColor;
+            }
+            // --- THE NEW SOUND LOGIC ---
+            // If the angle changed by more than 15 degrees, play a tick!
+            if (Mathf.Abs(angle - lastTickAngle) >= 15f)
+            {
+                PlaySound(dialTickSound);
+                lastTickAngle = angle; // Save the new angle for the next tick
             }
         }
     }
