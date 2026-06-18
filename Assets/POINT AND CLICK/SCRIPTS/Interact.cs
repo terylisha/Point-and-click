@@ -22,24 +22,23 @@ public class Interact : MonoBehaviour
     public TextMeshProUGUI grumpyTextUI;
 
     [Header("Audio Source")]
-    public AudioSource mouthAudioSource; // We will use this one speaker for EVERYTHING
+    public AudioSource mouthAudioSource;
 
     [Header("Sound Effects (Drag AudioClips Here)")]
     public AudioClip screamSound;
-    public AudioClip clickSound;     // For normal buttons
-    public AudioClip snapSound;      // For the cable breaking
-    public AudioClip plugSound;      // For the cable connecting
-    public AudioClip fallSound;      // For the antenna dropping
-    public AudioClip successSound;   // For fixing the antenna
-    public AudioClip errorSound;     // For clicking dead buttons with no power!
-    public AudioClip dialTickSound;  // ADD THIS: The click for the dial!
+    public AudioClip clickSound;
+    public AudioClip snapSound;
+    public AudioClip plugSound;
+    public AudioClip fallSound;
+    public AudioClip successSound;
+    public AudioClip errorSound;
+    public AudioClip dialTickSound;
 
     private float lastTickAngle = 0f;
 
     [Header("Knob 1 (Color Drag)")]
     public Transform button1Transform;
 
-    // --- HELPER FUNCTION: PLAYS SOUNDS SAFELY ---
     private void PlaySound(AudioClip clip)
     {
         if (mouthAudioSource != null && clip != null)
@@ -48,16 +47,15 @@ public class Interact : MonoBehaviour
         }
     }
 
-    // --- POWER BUTTON ---
     public void OnClickButton2()
     {
         if (cableConnected == false)
         {
-            PlaySound(errorSound); // Dead click!
+            PlaySound(errorSound);
             return;
         }
 
-        PlaySound(clickSound); // Normal click!
+        PlaySound(clickSound);
         isPoweredOn = !isPoweredOn;
 
         if (isPoweredOn)
@@ -74,12 +72,11 @@ public class Interact : MonoBehaviour
         }
     }
 
-    // --- POWER CORD ---
     public void OnClickCable()
     {
         if (cableConnected)
         {
-            PlaySound(snapSound); // SNAP!
+            PlaySound(snapSound);
             if (cablewholeObject != null) cablewholeObject.SetActive(false);
             if (cablesnapObject != null) cablesnapObject.SetActive(true);
 
@@ -92,7 +89,7 @@ public class Interact : MonoBehaviour
         }
         else
         {
-            PlaySound(plugSound); // PLUG IN!
+            PlaySound(plugSound);
             if (cablewholeObject != null) cablewholeObject.SetActive(true);
             if (cablesnapObject != null) cablesnapObject.SetActive(false);
 
@@ -105,7 +102,6 @@ public class Interact : MonoBehaviour
         }
     }
 
-    // --- COLOR KNOB ---
     public void OnDragButton1()
     {
         if (isPoweredOn == false) return;
@@ -132,17 +128,15 @@ public class Interact : MonoBehaviour
                 SpriteRenderer eyeSR = eyeObject.GetComponent<SpriteRenderer>();
                 if (eyeSR != null) eyeSR.color = newColor;
             }
-            // --- THE NEW SOUND LOGIC ---
-            // If the angle changed by more than 15 degrees, play a tick!
+
             if (Mathf.Abs(angle - lastTickAngle) >= 15f)
             {
                 PlaySound(dialTickSound);
-                lastTickAngle = angle; // Save the new angle for the next tick
+                lastTickAngle = angle;
             }
         }
     }
 
-    // --- ANTENNA 1 ---
     public void OnClickAntene1()
     {
         if (isPoweredOn)
@@ -151,16 +145,15 @@ public class Interact : MonoBehaviour
         }
         else
         {
-            PlaySound(errorSound); // Dead click!
+            PlaySound(errorSound);
         }
     }
 
-    // --- ANTENNA 2 (Falls Off) ---
     public void OnClickAntene2()
     {
         if (isPoweredOn && antene2Attached)
         {
-            PlaySound(fallSound); // THUD!
+            PlaySound(fallSound);
             antene2Attached = false;
 
             if (antene2Object != null)
@@ -177,11 +170,10 @@ public class Interact : MonoBehaviour
         }
         else if (!isPoweredOn && antene2Attached)
         {
-            PlaySound(errorSound); // Dead click!
+            PlaySound(errorSound);
         }
     }
 
-    // --- REATTACH ANTENNA 2 ---
     public void OnReleaseAntene2(GameObject antennaObj)
     {
         Buttons bm = antennaObj.GetComponent<Buttons>();
@@ -191,7 +183,7 @@ public class Interact : MonoBehaviour
 
         if (distance < 1.5f)
         {
-            PlaySound(successSound); // TA-DA!
+            PlaySound(successSound);
             antennaObj.transform.position = bm.startPosition;
             antennaObj.transform.rotation = Quaternion.identity;
 
@@ -205,13 +197,12 @@ public class Interact : MonoBehaviour
         }
         else
         {
-            PlaySound(fallSound); // THUD again!
+            PlaySound(fallSound);
             Rigidbody2D rb = antennaObj.GetComponent<Rigidbody2D>();
             if (rb != null) rb.simulated = true;
         }
     }
 
-    // --- PULL CORD ---
     public void OnClickPullCord()
     {
         if (isPoweredOn)
@@ -220,12 +211,11 @@ public class Interact : MonoBehaviour
         }
     }
 
-    // --- CHAOS BUTTON ---
     public void OnClickPressButton()
     {
         if (isPoweredOn)
         {
-            PlaySound(clickSound); // CLICK!
+            PlaySound(clickSound);
 
             if (antene2Attached)
             {
@@ -239,7 +229,7 @@ public class Interact : MonoBehaviour
         }
         else
         {
-            PlaySound(errorSound); // Dead click!
+            PlaySound(errorSound);
         }
     }
 }

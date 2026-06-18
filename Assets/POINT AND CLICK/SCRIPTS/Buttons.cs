@@ -22,10 +22,10 @@ public class Buttons : MonoBehaviour
     [Header("Dragging Logic")]
     public bool isDraggableToLeft;
     public float pullThreshold = 1.5f;
-    public bool isFreeDrag; // NEW: For picking up dropped items!
+    public bool isFreeDrag;
 
     private Vector3 originalScale;
-    public Vector3 startPosition; // CHANGED: The Brain needs to see this now!
+    public Vector3 startPosition;
     private bool hasTriggeredPull = false;
     private Vector3 mouseOffset;
 
@@ -63,7 +63,6 @@ public class Buttons : MonoBehaviour
         {
             mouseOffset = transform.position - GetMouseWorldPos();
 
-            // NEW: If we pick up a falling object, pause gravity so it doesn't fight the mouse!
             if (isFreeDrag)
             {
                 Rigidbody2D rb = GetComponent<Rigidbody2D>();
@@ -71,7 +70,6 @@ public class Buttons : MonoBehaviour
             }
         }
 
-        // Normal clicks (Only trigger if NOT free dragging, so it doesn't fall off again while holding it)
         if (!isFreeDrag)
         {
             if (isButton2) mainController.OnClickButton2();
@@ -92,12 +90,11 @@ public class Buttons : MonoBehaviour
             return;
         }
 
-        // --- NEW: FREE DRAG ANYWHERE ---
         if (isFreeDrag)
         {
             Vector3 targetPos = GetMouseWorldPos() + mouseOffset;
             transform.position = new Vector3(targetPos.x, targetPos.y, transform.position.z);
-            return; // Stop here so it doesn't do the pull cord logic!
+            return;
         }
 
         if (!isDraggableToLeft) return;
@@ -115,7 +112,6 @@ public class Buttons : MonoBehaviour
 
     void OnMouseUp()
     {
-        // --- NEW: LET GO OF FREE DRAG ITEM ---
         if (isFreeDrag && isAntene2 && mainController != null)
         {
             mainController.OnReleaseAntene2(gameObject);
